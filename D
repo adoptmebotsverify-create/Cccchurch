@@ -1,0 +1,738 @@
+-- MEGA MODERN BROWN CHURCH SPAWNER
+-- Click to spawn an enormous contemporary church with warm brown tones
+
+local Players = game:GetService('Players')
+local UserInputService = game:GetService('UserInputService')
+local TweenService = game:GetService('TweenService')
+local Debris = game:GetService('Debris')
+
+local LocalPlayer = Players.LocalPlayer
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ==============================================
+-- CREATE MAIN GUI
+-- ==============================================
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MegaBrownChurchSpawner"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+-- Main frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 350, 0, 220)
+mainFrame.Position = UDim2.new(0.5, -175, 0.5, -110)
+mainFrame.BackgroundColor3 = Color3.fromRGB(139, 69, 19) -- Brown
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+-- Rounded corners
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 15)
+mainCorner.Parent = mainFrame
+
+-- Modern border
+local border = Instance.new("UIStroke")
+border.Thickness = 3
+border.Color = Color3.fromRGB(218, 165, 32) -- Gold accent
+border.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.BackgroundColor3 = Color3.fromRGB(101, 67, 33) -- Darker brown
+title.Text = "🏛️ MEGA MODERN BROWN CHURCH 🏛️"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Parent = mainFrame
+Instance.new("UICorner", title).CornerRadius = UDim.new(0, 15)
+
+-- Close button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 35, 0, 35)
+closeBtn.Position = UDim2.new(1, -45, 0, 7)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+closeBtn.Text = "✕"
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 18
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Parent = title
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 8)
+
+-- Instructions
+local instLabel = Instance.new("TextLabel")
+instLabel.Size = UDim2.new(1, -20, 0, 50)
+instLabel.Position = UDim2.new(0, 10, 0, 55)
+instLabel.BackgroundTransparency = 1
+instLabel.Text = "Spawn a MEGA modern church with warm brown tones - 50x40 studs!"
+instLabel.Font = Enum.Font.Gotham
+instLabel.TextSize = 12
+instLabel.TextWrapped = true
+instLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+instLabel.Parent = mainFrame
+
+-- Spawn button
+local spawnBtn = Instance.new("TextButton")
+spawnBtn.Size = UDim2.new(0.8, 0, 0, 45)
+spawnBtn.Position = UDim2.new(0.1, 0, 0, 120)
+spawnBtn.BackgroundColor3 = Color3.fromRGB(218, 165, 32) -- Gold
+spawnBtn.Text = "🏛️ SPAWN MEGA CHURCH 🏛️"
+spawnBtn.Font = Enum.Font.GothamBold
+spawnBtn.TextSize = 14
+spawnBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+spawnBtn.Parent = mainFrame
+Instance.new("UICorner", spawnBtn).CornerRadius = UDim.new(0, 10)
+
+-- Counter
+local countLabel = Instance.new("TextLabel")
+countLabel.Size = UDim2.new(1, -20, 0, 20)
+countLabel.Position = UDim2.new(0, 10, 1, -25)
+countLabel.BackgroundTransparency = 1
+countLabel.Text = "Churches: 0"
+countLabel.Font = Enum.Font.Gotham
+countLabel.TextSize = 12
+countLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+countLabel.Parent = mainFrame
+
+-- ==============================================
+-- MEGA MODERN BROWN CHURCH FUNCTIONS
+-- ==============================================
+
+local churchCount = 0
+
+local function createPart(size, color, material, pos, transparency)
+    local part = Instance.new("Part")
+    part.Size = size
+    part.Position = pos
+    part.Anchored = true
+    part.BrickColor = BrickColor.new(color)
+    if material then
+        part.Material = material
+    end
+    if transparency then
+        part.Transparency = transparency
+    end
+    return part
+end
+
+local function spawnMegaBrownChurch()
+    local character = LocalPlayer.Character
+    if not character or not character:FindFirstChild("HumanoidRootPart") then
+        warn("No character found!")
+        return
+    end
+    
+    local rootPart = character.HumanoidRootPart
+    local playerPos = rootPart.Position
+    local direction = rootPart.CFrame.LookVector
+    
+    -- Spawn position 30 studs in front of player (need space for MEGA church!)
+    local churchPos = playerPos + direction * 35
+    
+    -- Create main church model
+    local church = Instance.new("Model")
+    church.Name = "MegaBrownChurch_" .. tostring(churchCount + 1)
+    
+    -- ===== MEGA BROWN COLOR PALETTE =====
+    local brownDark = Color3.fromRGB(101, 67, 33)    -- Dark brown
+    local brownMedium = Color3.fromRGB(139, 69, 19)  -- Saddle brown
+    local brownLight = Color3.fromRGB(160, 82, 45)   -- Sienna
+    local brownWarm = Color3.fromRGB(205, 133, 63)   -- Peru
+    local woodLight = Color3.fromRGB(222, 184, 135)  -- Burlywood
+    local gold = Color3.fromRGB(218, 165, 32)        -- Golden accent
+    local cream = Color3.fromRGB(255, 253, 208)      -- Cream for accents
+    
+    -- ===== MEGA FOUNDATION =====
+    -- Dimensions: 50x30x40 (WxHxD) - MEGA SIZE!
+    
+    -- Main foundation platform (raised)
+    local foundation = createPart(
+        Vector3.new(54, 2, 44),
+        brownDark,
+        Enum.Material.Concrete,
+        churchPos - Vector3.new(0, 1, 0)
+    )
+    foundation.Parent = church
+    
+    -- Main floor
+    local floor = createPart(
+        Vector3.new(50, 1, 40),
+        woodLight,
+        Enum.Material.Wood,
+        churchPos
+    )
+    floor.Parent = church
+    
+    -- ===== BROWN MODERN WALLS =====
+    -- Front wall (with large glass sections)
+    for y = 3, 21, 6 do
+        for x = -20, 20, 10 do
+            -- Brown wall sections
+            local wallSection = createPart(
+                Vector3.new(8, 5, 1),
+                brownMedium,
+                Enum.Material.Wood,
+                churchPos + Vector3.new(x, y, 20)
+            )
+            wallSection.Parent = church
+            
+            -- Glass windows between wall sections
+            if x < 20 then
+                local glassSection = createPart(
+                    Vector3.new(6, 4, 0.5),
+                    cream,
+                    Enum.Material.Glass,
+                    churchPos + Vector3.new(x + 5, y, 20),
+                    0.2
+                )
+                glassSection.Parent = church
+            end
+        end
+    end
+    
+    -- Back wall
+    for y = 3, 21, 6 do
+        for x = -20, 20, 10 do
+            local wallSection = createPart(
+                Vector3.new(8, 5, 1),
+                brownMedium,
+                Enum.Material.Wood,
+                churchPos + Vector3.new(x, y, -20)
+            )
+            wallSection.Parent = church
+        end
+    end
+    
+    -- Left wall
+    for y = 3, 21, 6 do
+        for z = -16, 16, 8 do
+            local wallSection = createPart(
+                Vector3.new(1, 5, 6),
+                brownMedium,
+                Enum.Material.Wood,
+                churchPos + Vector3.new(-25, y, z)
+            )
+            wallSection.Parent = church
+        end
+    end
+    
+    -- Right wall
+    for y = 3, 21, 6 do
+        for z = -16, 16, 8 do
+            local wallSection = createPart(
+                Vector3.new(1, 5, 6),
+                brownMedium,
+                Enum.Material.Wood,
+                churchPos + Vector3.new(25, y, z)
+            )
+            wallSection.Parent = church
+        end
+    end
+    
+    -- ===== MEGA SUPPORT PILLARS =====
+    local pillarPositions = {}
+    for x = -20, 20, 10 do
+        for z = -15, 15, 10 do
+            table.insert(pillarPositions, Vector3.new(x, 12, z))
+        end
+    end
+    
+    for _, pos in ipairs(pillarPositions) do
+        local pillar = createPart(
+            Vector3.new(2, 24, 2),
+            brownDark,
+            Enum.Material.Wood,
+            churchPos + pos
+        )
+        pillar.Parent = church
+        
+        -- Pillar caps (golden)
+        local cap = createPart(
+            Vector3.new(2.5, 1, 2.5),
+            gold,
+            Enum.Material.Metal,
+            churchPos + pos + Vector3.new(0, 12.5, 0)
+        )
+        cap.Reflectance = 0.3
+        cap.Parent = church
+    end
+    
+    -- ===== MEGA ROOF SYSTEM =====
+    -- Main roof (multi-level)
+    local roofLevels = {
+        {size = Vector3.new(46, 2, 36), y = 16, color = brownDark},
+        {size = Vector3.new(40, 2, 30), y = 20, color = brownMedium},
+        {size = Vector3.new(34, 2, 24), y = 24, color = brownLight},
+        {size = Vector3.new(28, 2, 18), y = 28, color = brownWarm}
+    }
+    
+    for _, level in ipairs(roofLevels) do
+        local roof = createPart(
+            level.size,
+            level.color,
+            Enum.Material.Slate,
+            churchPos + Vector3.new(0, level.y, 0)
+        )
+        roof.Parent = church
+    }
+    
+    -- Glass pyramid skylight
+    local pyramidBase = createPart(
+        Vector3.new(20, 1, 14),
+        cream,
+        Enum.Material.Glass,
+        churchPos + Vector3.new(0, 30, 0),
+        0.1
+    )
+    pyramidBase.Parent = church
+    
+    -- ===== MEGA CENTRAL TOWER =====
+    -- Tower base
+    local towerBase = createPart(
+        Vector3.new(12, 30, 12),
+        brownDark,
+        Enum.Material.Concrete,
+        churchPos + Vector3.new(0, 23, 0)
+    )
+    towerBase.Parent = church
+    
+    -- Tower middle
+    local towerMid = createPart(
+        Vector3.new(10, 10, 10),
+        brownMedium,
+        Enum.Material.Concrete,
+        churchPos + Vector3.new(0, 38, 0)
+    )
+    towerMid.Parent = church
+    
+    -- Tower top
+    local towerTop = createPart(
+        Vector3.new(8, 8, 8),
+        brownLight,
+        Enum.Material.Concrete,
+        churchPos + Vector3.new(0, 47, 0)
+    )
+    towerTop.Parent = church
+    
+    -- Tower spire
+    for i = 1, 4 do
+        local spireSection = createPart(
+            Vector3.new(6 - i, 3, 6 - i),
+            gold,
+            Enum.Material.Metal,
+            churchPos + Vector3.new(0, 52 + i*2, 0)
+        )
+        spireSection.Reflectance = 0.4
+        spireSection.Parent = church
+    end
+    
+    -- MEGA CROSS on tower
+    local crossVertical = createPart(
+        Vector3.new(2, 12, 2),
+        gold,
+        Enum.Material.Neon,
+        churchPos + Vector3.new(0, 62, 0)
+    )
+    crossVertical.Parent = church
+    
+    local crossHorizontal = createPart(
+        Vector3.new(8, 2, 2),
+        gold,
+        Enum.Material.Neon,
+        churchPos + Vector3.new(0, 62, 0)
+    )
+    crossHorizontal.Parent = church
+    
+    -- ===== SIDE TOWERS =====
+    local sideTowerPositions = {
+        Vector3.new(-18, 18, 15),
+        Vector3.new(18, 18, 15),
+        Vector3.new(-18, 18, -15),
+        Vector3.new(18, 18, -15)
+    }
+    
+    for _, pos in ipairs(sideTowerPositions) do
+        local tower = createPart(
+            Vector3.new(6, 30, 6),
+            brownMedium,
+            Enum.Material.Concrete,
+            churchPos + pos
+        )
+        tower.Parent = church
+        
+        local spire = createPart(
+            Vector3.new(4, 6, 4),
+            gold,
+            Enum.Material.Metal,
+            churchPos + pos + Vector3.new(0, 18, 0)
+        )
+        spire.Reflectance = 0.3
+        spire.Parent = church
+    end
+    
+    -- ===== GRAND ENTRANCE =====
+    -- Entrance arch
+    for y = 3, 15, 4 do
+        local archLeft = createPart(
+            Vector3.new(2, 3, 1),
+            brownDark,
+            Enum.Material.Wood,
+            churchPos + Vector3.new(-6, y, 20.5)
+        )
+        archLeft.Parent = church
+        
+        local archRight = createPart(
+            Vector3.new(2, 3, 1),
+            brownDark,
+            Enum.Material.Wood,
+            churchPos + Vector3.new(6, y, 20.5)
+        )
+        archRight.Parent = church
+    end
+    
+    -- Double doors (MASSIVE)
+    for _, xPos in ipairs({-4, 4}) do
+        local door = createPart(
+            Vector3.new(4, 8, 1),
+            brownDark,
+            Enum.Material.Wood,
+            churchPos + Vector3.new(xPos, 4, 20.5)
+        )
+        door.Parent = church
+        
+        -- Glass panels in doors
+        local glass = createPart(
+            Vector3.new(2, 4, 0.5),
+            cream,
+            Enum.Material.Glass,
+            churchPos + Vector3.new(xPos, 5, 21),
+            0.2
+        )
+        glass.Parent = church
+    end
+    
+    -- Entrance canopy
+    local canopy = createPart(
+        Vector3.new(12, 1, 4),
+        gold,
+        Enum.Material.Metal,
+        churchPos + Vector3.new(0, 9, 18)
+    )
+    canopy.Parent = church
+    
+    -- ===== INTERIOR FURNISHINGS =====
+    -- MEGA ALTAR
+    local altarBase = createPart(
+        Vector3.new(10, 2, 5),
+        brownDark,
+        Enum.Material.Wood,
+        churchPos + Vector3.new(0, 2, 14)
+    )
+    altarBase.Parent = church
+    
+    local altarTop = createPart(
+        Vector3.new(9, 1, 4),
+        gold,
+        Enum.Material.Metal,
+        churchPos + Vector3.new(0, 3.5, 14)
+    )
+    altarTop.Parent = church
+    
+    -- Giant cross behind altar
+    local altarCrossVert = createPart(
+        Vector3.new(1.5, 12, 1.5),
+        gold,
+        Enum.Material.Neon,
+        churchPos + Vector3.new(0, 8, 13)
+    )
+    altarCrossVert.Parent = church
+    
+    local altarCrossHoriz = createPart(
+        Vector3.new(8, 1.5, 1.5),
+        gold,
+        Enum.Material.Neon,
+        churchPos + Vector3.new(0, 8, 13)
+    )
+    altarCrossHoriz.Parent = church
+    
+    -- Altar candles (BIG)
+    for i = -3, 3, 3 do
+        local candle = createPart(
+            Vector3.new(1, 3, 1),
+            cream,
+            Enum.Material.SmoothPlastic,
+            churchPos + Vector3.new(i, 3, 12)
+        )
+        candle.Parent = church
+        
+        local flame = createPart(
+            Vector3.new(0.8, 1.2, 0.8),
+            Color3.fromRGB(255, 200, 100),
+            Enum.Material.Neon,
+            churchPos + Vector3.new(i, 4.6, 12)
+        )
+        flame.Parent = church
+    end
+    
+    -- PEWS (MULTIPLE ROWS)
+    for row = 1, 8 do
+        for col = -3, 3 do
+            local pewSeat = createPart(
+                Vector3.new(3, 0.5, 1.2),
+                brownLight,
+                Enum.Material.Wood,
+                churchPos + Vector3.new(col * 4, 1, -row * 3 + 5)
+            )
+            pewSeat.Parent = church
+            
+            local pewBack = createPart(
+                Vector3.new(3, 1.5, 0.3),
+                brownLight,
+                Enum.Material.Wood,
+                churchPos + Vector3.new(col * 4, 2, -row * 3 + 4.7)
+            )
+            pewBack.Parent = church
+        end
+    end
+    
+    -- PULPIT
+    local pulpit = createPart(
+        Vector3.new(2.5, 4, 2),
+        brownDark,
+        Enum.Material.Wood,
+        churchPos + Vector3.new(-8, 2, 10)
+    )
+    pulpit.Parent = church
+    
+    -- ===== EXTERIOR FEATURES =====
+    -- Grand staircase
+    for step = 1, 5 do
+        local step_part = createPart(
+            Vector3.new(20, 0.5, 2),
+            brownLight,
+            Enum.Material.Concrete,
+            churchPos + Vector3.new(0, step * 0.5, 22 + step * 1.5)
+        )
+        step_part.Parent = church
+    end
+    
+    -- Entrance columns
+    for _, xPos in ipairs({-10, 10}) do
+        local column = createPart(
+            Vector3.new(2, 12, 2),
+            brownDark,
+            Enum.Material.Stone,
+            churchPos + Vector3.new(xPos, 6, 19)
+        )
+        column.Parent = church
+    end
+    
+    -- Courtyard walls
+    local courtyardWalls = {
+        {size = Vector3.new(60, 3, 2), pos = Vector3.new(0, 1.5, 30)},
+        {size = Vector3.new(60, 3, 2), pos = Vector3.new(0, 1.5, -30)},
+        {size = Vector3.new(2, 3, 60), pos = Vector3.new(-30, 1.5, 0)},
+        {size = Vector3.new(2, 3, 60), pos = Vector3.new(30, 1.5, 0)}
+    }
+    
+    for _, wall in ipairs(courtyardWalls) do
+        local wallPart = createPart(
+            wall.size,
+            brownMedium,
+            Enum.Material.Stone,
+            churchPos + wall.pos
+        )
+        wallPart.Parent = church
+    end
+    
+    -- Decorative torches
+    for _, pos in ipairs({
+        Vector3.new(-25, 3, 25),
+        Vector3.new(25, 3, 25),
+        Vector3.new(-25, 3, -25),
+        Vector3.new(25, 3, -25)
+    }) do
+        local torchBase = createPart(
+            Vector3.new(1, 4, 1),
+            brownDark,
+            Enum.Material.Wood,
+            churchPos + pos
+        )
+        torchBase.Parent = church
+        
+        local torchFlame = createPart(
+            Vector3.new(1.2, 1.2, 1.2),
+            Color3.fromRGB(255, 150, 50),
+            Enum.Material.Neon,
+            churchPos + pos + Vector3.new(0, 2.5, 0)
+        )
+        torchFlame.Parent = church
+    end
+    
+    -- ===== LIGHTING SYSTEM =====
+    -- Chandeliers
+    for x = -15, 15, 10 do
+        for z = -10, 10, 10 do
+            local chandelier = createPart(
+                Vector3.new(2, 0.5, 2),
+                gold,
+                Enum.Material.Metal,
+                churchPos + Vector3.new(x, 14, z)
+            )
+            chandelier.Parent = church
+            
+            local light = Instance.new("PointLight")
+            light.Range = 15
+            light.Brightness = 2
+            light.Color = Color3.fromRGB(255, 200, 150)
+            light.Parent = chandelier
+        end
+    end
+    
+    -- Wall sconces
+    for y = 5, 15, 5 do
+        for z = -15, 15, 10 do
+            local sconce = createPart(
+                Vector3.new(1, 1, 1),
+                gold,
+                Enum.Material.Metal,
+                churchPos + Vector3.new(-24, y, z)
+            )
+            sconce.Parent = church
+            
+            local light = Instance.new("PointLight")
+            light.Range = 8
+            light.Brightness = 1
+            light.Color = Color3.fromRGB(255, 200, 150)
+            light.Parent = sconce
+        end
+    end
+    
+    -- ===== GROUND EFFECTS =====
+    -- Base platform (EXTRA LARGE)
+    local megaPlatform = createPart(
+        Vector3.new(70, 1, 60),
+        brownDark,
+        Enum.Material.Concrete,
+        churchPos - Vector3.new(0, 2, 0)
+    )
+    megaPlatform.Parent = church
+    
+    -- Brown glow ring
+    local glowRing = createPart(
+        Vector3.new(68, 0.5, 58),
+        gold,
+        Enum.Material.Neon,
+        churchPos - Vector3.new(0, 1.8, 0)
+    )
+    glowRing.Transparency = 0.6
+    glowRing.Parent = church
+    
+    -- ===== SPAWN EFFECT (EPIC) =====
+    local effect = Instance.new("Part")
+    effect.Size = Vector3.new(80, 1, 70)
+    effect.Position = churchPos - Vector3.new(0, 1, 0)
+    effect.Anchored = true
+    effect.CanCollide = false
+    effect.BrickColor = BrickColor.new(gold)
+    effect.Transparency = 0.4
+    effect.Material = Enum.Material.Neon
+    effect.Parent = workspace
+    
+    -- Epic spawn animation
+    local tween = TweenService:Create(effect, TweenInfo.new(2), {
+        Transparency = 1,
+        Size = Vector3.new(100, 1, 90)
+    })
+    tween:Play()
+    
+    -- Particle effects
+    local particles = Instance.new("ParticleEmitter")
+    particles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    particles.Rate = 50
+    particles.Lifetime = NumberRange.new(3)
+    particles.Speed = NumberRange.new(2, 5)
+    particles.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, gold),
+        ColorSequenceKeypoint.new(0.5, brownWarm),
+        ColorSequenceKeypoint.new(1, gold)
+    })
+    particles.Parent = effect
+    
+    church.Parent = workspace
+    
+    -- Update counter
+    churchCount = churchCount + 1
+    countLabel.Text = "Churches: " .. churchCount
+    
+    -- Clean up
+    Debris:AddItem(effect, 3)
+    Debris:AddItem(church, 600) -- 10 minutes for this MEGA church
+    
+    return church
+end
+
+-- ==============================================
+-- BUTTON HANDLERS
+-- ==============================================
+
+spawnBtn.MouseButton1Click:Connect(function()
+    spawnMegaBrownChurch()
+    
+    -- Button animation
+    TweenService:Create(spawnBtn, TweenInfo.new(0.1), {
+        Size = UDim2.new(0.85, 0, 0, 48)
+    }):Play()
+    task.wait(0.1)
+    TweenService:Create(spawnBtn, TweenInfo.new(0.1), {
+        Size = UDim2.new(0.8, 0, 0, 45)
+    }):Play()
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Make frame draggable
+local dragging = false
+local dragStart, startPos
+
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+mainFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+print("✅ MEGA MODERN BROWN CHURCH SPAWNER LOADED!")
+print("🏛️ EPIC 50x40 stud church with warm brown tones!")
+print("   - 5-level tiered roof system")
+print("   - Central tower with golden spire")
+print("   - 4 side towers")
+print("   - Grand entrance with staircase")
+print("   - Complete interior with altar and pews")
+print("   - Courtyard with torches")
+print("   - Extensive lighting system")
+print("   - Golden accent details throughout")
